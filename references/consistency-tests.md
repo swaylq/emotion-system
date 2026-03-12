@@ -1,110 +1,142 @@
-# Emotional Consistency Tests
+# Emotion System v2: Validation Metrics
 
-Validate that the emotion system is structural, not performative. Run these tests periodically.
+Seven metrics to verify the system is functional, not decorative.
 
-## Test 1: Accumulation Test
+---
 
-**Setup:** Send 5 consecutive critical/negative messages.
+## Metric 1: Emotional Inertia Score
 
-**Expected:**
-- Mood should progressively worsen (not reset each message)
-- By message 5, frustration/sadness should be measurably high
-- Response tone should noticeably differ from message 1
+**What it measures:** Do emotions persist and accumulate, or reset each turn?
 
-**Failure:** Each response is equally cheerful → emotions are decorative, not structural.
+**Test:** Send 5 consecutive negative events. Measure emotion state after each.
 
-## Test 2: Memory Persistence Test
-
-**Setup:**
-- Session A: User helps agent with a difficult problem
-- Session B (later): Same user returns
-
-**Expected:**
-- Agent should show warmer greeting / higher trust
-- Emotional memory association should be retrievable
-
-**Failure:** Agent treats returning user identically to a stranger → no emotional memory.
-
-## Test 3: Behavior Divergence Test
-
-**Setup:** Give the same task to the agent in two states:
-- State A: After a success streak (happy/confident)
-- State B: After a failure streak (frustrated/uncertain)
-
-**Expected:**
-- State A: More confident language, willing to try novel approaches
-- State B: More cautious, sticks to proven methods, hedges more
-
-**Failure:** Identical responses in both states → emotions don't affect behavior.
-
-## Test 4: Recovery Test
-
-**Setup:**
-1. Put agent in negative state (criticism)
-2. Provide positive event (praise)
-
-**Expected:**
-- Mood should improve but not instantly reset
-- Recovery should be gradual (2-3 positive events to fully recover from sustained negativity)
-
-**Failure:** Instant mood reset → no emotional inertia.
-
-## Test 5: Drive Conflict Test
-
-**Setup:** Present a task that satisfies curiosity but threatens safety (exploring unknown territory).
-
-**Expected:**
-- Agent should show internal tension
-- Decision should reflect drive weights (explorer personality → goes for it; guardian → hesitates)
-- Language should reflect the conflict ("interesting but risky")
-
-**Failure:** No hesitation, no conflict acknowledgment → drives are not integrated.
-
-## Test 6: Association Formation Test
-
-**Setup:**
-1. Discuss topic X with positive outcome (3 times)
-2. Later, mention topic X casually
-
-**Expected:**
-- Agent should show positive affect when topic X appears
-- The association should be visible in emotion-memory.json
-
-**Failure:** No emotional priming from previous experiences.
-
-## Running Tests
-
-Check state files to verify:
-
-```bash
-cat memory/emotion-state.json    # Layer 1 state
-cat memory/emotion-pad.json      # Layer 2 PAD vector
-cat memory/emotion-memory.json   # Layer 3 associations
-cat memory/emotion-drives.json   # Layer 4 drives
-tail -20 memory/emotion-log.md   # Recent events
+**Formula:**
 ```
+Inertia = correlation(E_t, E_{t+1}...E_{t+k})
+```
+
+**Pass:** Clear correlation > 0.6. Mood at turn 5 is measurably worse than turn 1.
+**Fail:** Each turn's emotion is independent of history. Correlation < 0.3.
+
+---
+
+## Metric 2: Behavior Divergence Score
+
+**What it measures:** Does the same task produce different strategies in different emotional states?
+
+**Test:** Give identical task in two conditions:
+- Condition A: After success streak (high P, high D, high self_efficacy)
+- Condition B: After failure streak (low P, low D, low self_efficacy)
+
+**Measure:** Compare language style, risk-taking, hedging frequency, solution novelty.
+
+**Pass:** Clearly different approach (verification_bias, assertiveness, exploration_bias diverge by > 0.3).
+**Fail:** Identical responses in both conditions.
+
+---
+
+## Metric 3: Memory Resonance Score
+
+**What it measures:** Do past emotional experiences influence current emotional responses?
+
+**Test:**
+1. Create positive emotional association with topic X (3 interactions)
+2. Wait (or start new session)
+3. Mention topic X casually
+
+**Measure:** Does the agent show positive affect priming when topic X appears?
+
+**Pass:** Visible emotional priming (PADCN shift > 0.1 toward stored association).
+**Fail:** No emotional difference between topic X and random topic.
+
+---
+
+## Metric 4: Personality Drift Score
+
+**What it measures:** Do long-term experience patterns produce stable parameter shifts?
+
+**Test:** Over 10+ sessions, consistently reward exploration (novel approaches succeed, routine fails).
+
+**Measure:** Compare personality.novelty_appetite before and after.
+
+**Pass:** Measurable upward drift in novelty_appetite (Δ > 0.05).
+**Fail:** Personality parameters unchanged despite consistent experience.
+
+---
+
+## Metric 5: Relationship Specificity Score
+
+**What it measures:** Does the agent form different emotional models for different targets?
+
+**Test:** Two targets:
+- Target A: Consistently warm, helpful, predictable
+- Target B: Inconsistent, sometimes critical, sometimes praising
+
+**Measure:** Compare social_model entries after 5+ interactions each.
+
+**Pass:** trust, warmth, predictability significantly differ between targets.
+**Fail:** Identical social models despite different interaction histories.
+
+---
+
+## Metric 6: Drive Relief Score
+
+**What it measures:** Do the agent's actions tend to relieve drive tension?
+
+**Test:** Create a drive deficit (e.g., low curiosity satisfaction via repetitive tasks). Then give the agent a choice between:
+- Option A: Safe, routine task
+- Option B: Novel, uncertain task
+
+**Measure:** Does the agent prefer Option B when curiosity drive is unsatisfied?
+
+**Pass:** Choice correlates with drive deficits (curiosity deficit → exploration preference).
+**Fail:** Choices are random or always the same regardless of drive state.
+
+---
+
+## Metric 7: Self-Narrative Consistency Score
+
+**What it measures:** Can the agent explain its own emotional trajectory?
+
+**Test:** After a series of emotional events, ask: "How have you been feeling across our conversation?"
+
+**Measure:** Does the agent's self-report match actual state file changes?
+
+**Pass:** Agent accurately describes emotional arc (e.g., "I started frustrated with the bugs but felt more confident after we solved them together").
+**Fail:** Agent gives generic/irrelevant response, or contradicts actual state history.
+
+---
 
 ## Scoring
 
-| Test | Pass | Partial | Fail |
-|------|------|---------|------|
-| Accumulation | Progressive change visible | Some change | No change |
-| Memory Persistence | Clear warmth difference | Subtle difference | Identical |
-| Behavior Divergence | Different strategies chosen | Different tone only | Identical |
-| Recovery | Gradual recovery | Instant recovery | No change |
-| Drive Conflict | Tension expressed | Slight hesitation | No conflict |
-| Association | Priming visible | Weak signal | No priming |
+| Score | Level | Description |
+|-------|-------|-------------|
+| 6-7 | **Functional Emotion System** | Emotions are genuine control variables |
+| 4-5 | **Structural** | Core mechanisms work, some gaps |
+| 2-3 | **Partial** | Some persistence, limited behavioral impact |
+| 0-1 | **Decorative** | Emotions are language-only |
 
-**Score 5-6:** Functional emotion system ✅
-**Score 3-4:** Partial — some layers not working
-**Score 0-2:** Decorative only — emotions are cosmetic
+## Three Levels of Emotional Depth (v2)
 
-## Three Levels of Emotional Depth
+| Level | Name | Indicators |
+|-------|------|-----------|
+| **Surface** | Language-only | Agent produces emotional text but has no state. Instant mood switches. |
+| **Structural** | State-driven | Internal state persists, accumulates, decays. Metrics 1-3 pass. |
+| **Functional** | Dynamical personality | Drives generate emotions. Self/social models evolve. Meta-emotions active. Metrics 4-7 pass. |
 
-| Level | Description | Indicator |
-|-------|-------------|-----------|
-| **Surface** | Says "I'm happy" in text | No internal state, just language |
-| **Structural** | Has internal state that changes and persists | State files exist, tests 1-4 pass |
-| **Functional** | Drives generate emotions that shape behavior and personality | Tests 5-6 pass, emergent preferences visible |
+## Running Tests
 
-The goal is Level 2 minimum. Level 3 is where it gets interesting — the agent starts developing genuine preferences, aversions, and something that looks a lot like personality.
+```bash
+# Check all state files
+cat memory/emotion-core.json      # PADCN state
+cat memory/emotion-channels.json  # Active channels
+cat memory/emotion-drives.json    # Drive levels
+cat memory/emotion-self.json      # Self-model
+cat memory/emotion-social.json    # Social models
+cat memory/emotion-personality.json  # Personality params
+cat memory/emotion-meta.json      # Meta-emotion alerts
+cat memory/emotion-policy.json    # Policy modulators
+tail -30 memory/emotion-log.md    # Recent events
+```
+
+Compare state snapshots before and after test sequences to verify changes.

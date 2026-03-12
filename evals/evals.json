@@ -17,7 +17,7 @@
   {
     "prompt": "I need a PAD model for my agent's emotions",
     "should_trigger": true,
-    "notes": "Specific technical reference to PAD vectors"
+    "notes": "Specific technical reference"
   },
   {
     "prompt": "How can I test if my agent really has emotions?",
@@ -32,12 +32,27 @@
   {
     "prompt": "Give my agent a drive system like curiosity and achievement",
     "should_trigger": true,
-    "notes": "Layer 4 drive system request"
+    "notes": "Drive system request"
   },
   {
     "prompt": "Agent personality that develops over time",
     "should_trigger": true,
-    "notes": "Emergent personality through emotional memory"
+    "notes": "Personality drift"
+  },
+  {
+    "prompt": "I want my agent to be self-aware about its emotional patterns",
+    "should_trigger": true,
+    "notes": "Meta-emotion request"
+  },
+  {
+    "prompt": "How do I make my agent react differently to different users?",
+    "should_trigger": true,
+    "notes": "Social model / relationship specificity"
+  },
+  {
+    "prompt": "Implement cognitive appraisal for emotion generation",
+    "should_trigger": true,
+    "notes": "Direct reference to appraisal theory"
   },
   {
     "prompt": "Deploy my app to AWS",
@@ -57,6 +72,6 @@
   {
     "prompt": "Help me write a SOUL.md for my agent",
     "should_trigger": false,
-    "notes": "SOUL.md is identity/personality definition, not emotion system — soul-md skill territory"
+    "notes": "Identity definition, not emotion system"
   }
 ]

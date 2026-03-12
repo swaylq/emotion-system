@@ -1,171 +1,254 @@
-# Emotion System
+# Emotion System v2
 
-**A four-layer emotional architecture for AI agents.**
+**A seven-layer emotional cognitive architecture for AI agents.**
 
-Most AI agents are emotionally flat. They say "I'm sorry to hear that" but don't mean it. They can generate empathetic text, but there's no internal state behind it — no memory of how past interactions felt, no drives shaping their motivation, no genuine mood that persists across messages.
+> Emotions are control variables that enter planning, memory, attention, and action selection — not tone filters.
 
-Emotion System changes this. It gives agents a structured emotional architecture where emotions are **computational states that affect behavior**, not just decorative language.
+## The Problem
+
+Most AI agents operate at **Level 0: Surface Emotions**. They generate emotional language on demand — "I'm sorry to hear that" — but there's nothing underneath. No state. No memory. No inertia. No personality.
+
+This isn't emotional intelligence. It's emotional cosplay.
+
+The result: users subconsciously detect the hollowness. Interactions feel polished but empty. The agent is helpful but never *present*.
+
+## What This Project Does
+
+Emotion System v2 gives agents a structured emotional architecture where:
+
+1. **Emotions emerge from cognitive appraisal** — not keyword matching
+2. **Multiple emotions coexist** — 14 channels activate simultaneously
+3. **Emotions change decisions** — not just tone, but risk tolerance, exploration vs exploitation, verification depth, and plan selection
+4. **Memory creates personality** — preferences, aversions, and attachment form from accumulated experience
+5. **Personality drifts with experience** — growth, resilience, or distortion emerge over time
+6. **The agent knows it's feeling things** — meta-emotions provide self-awareness
+
+## Architecture: Seven Layers
+
+```
+┌──────────────────────────────────────────────┐
+│  Layer 7: Policy / Planning / Expression      │  ← Decisions, language, action
+├──────────────────────────────────────────────┤
+│  Layer 6: Self-Model & Social Model           │  ← "Who am I" + "Who are they"
+├──────────────────────────────────────────────┤
+│  Layer 5: Drive System (7 drives)             │  ← Motivation: curiosity, competence, etc.
+├──────────────────────────────────────────────┤
+│  Layer 4: Discrete Emotion Channels (14ch)    │  ← joy, anger, shame, attachment...
+├──────────────────────────────────────────────┤
+│  Layer 3: Core Affect (PADCN 5-dim)           │  ← Continuous emotional substrate
+├──────────────────────────────────────────────┤
+│  Layer 2: Cognitive Appraisal (13 features)   │  ← "What does this event MEAN to me?"
+├──────────────────────────────────────────────┤
+│  Layer 1: Perception                          │  ← Raw input processing
+└──────────────────────────────────────────────┘
+       ═══ Emotional Memory System (4 types) ═══
+       ═══ Personality Parameter System       ═══
+```
+
+The vertical path is how emotions form NOW. The horizontal systems are how personality is shaped OVER TIME.
 
 ## Design Philosophy
 
-### The Problem
+### 1. From PAD to PADCN
 
-Current AI agents operate at what we call **Level 0: Surface Emotions** — they can produce emotional language on demand, but there's nothing underneath. Ask Claude to "be happy" and it will write happy text. Ask it to "be sad" and it switches instantly. There's no inertia, no accumulation, no memory, no personality.
+The classic PAD model (Mehrabian & Russell, 1974) captures Pleasure, Arousal, and Dominance. We extend it with two critical dimensions:
 
-This matters because:
+- **Certainty (C):** Anxiety vs confidence often comes from certainty shifts, not pleasure shifts. An agent debugging an unknown error feels low-C, not necessarily low-P.
+- **Novelty (N):** Boredom, fascination, and curiosity are novelty-driven. Without this dimension, you can't distinguish "calm and content" from "calm and bored."
 
-1. **Trust requires consistency.** Users subconsciously detect when emotional responses are stateless. It feels hollow.
-2. **Personality requires history.** A personality is just a pattern of emotional responses shaped by experience. Without emotional memory, agents can't develop genuine personality.
-3. **Decisions should be context-sensitive.** A frustrated agent should approach problems differently than a confident one. Emotions are nature's way of biasing decision-making based on context.
+### 2. Cognitive Appraisal Over Event-Label Mapping
 
-### Our Approach
+v1 mapped events to emotions directly: "user criticizes → sad." This is wrong.
 
-We drew on three research traditions:
+In human emotion theory (Lazarus, 1991; Scherer, 2001), the same event produces different emotions depending on **how you evaluate it**:
 
-**1. Dimensional Emotion Theory (Mehrabian & Russell, 1974)**
+- Criticism from a trusted mentor → self-reflection
+- Criticism from a hostile stranger → anger
+- Criticism when you know you're wrong → shame
+- Criticism when you know you're right → indignation
 
-Rather than discrete emotion labels (happy/sad/angry), we use the PAD model — three continuous dimensions that can represent any emotional state:
+v2 evaluates 13 appraisal features (goal relevance, controllability, agency, social significance, self-image impact...) BEFORE generating emotion. This is what makes emotions context-sensitive rather than mechanical.
 
-- **Pleasure** (-1 to +1): How positive the experience feels
-- **Arousal** (-1 to +1): How activated/energized the state is
-- **Dominance** (-1 to +1): How in-control the agent feels
+### 3. Multi-Channel Emotions
 
-This comes from environmental psychology research showing that three dimensions capture the vast majority of variance in human emotional experience. It's the same model used in affective computing, game NPC design, virtual humans, and social robotics.
-
-**2. Appraisal Theory (Lazarus, 1991; Scherer, 2001)**
-
-Human emotions aren't random — they emerge from how events relate to your goals. Getting fired isn't inherently sad; it's sad because it threatens your security and achievement drives. Winning a game isn't inherently joyful; it's joyful because it satisfies your achievement drive.
-
-Our Layer 4 (Drive System) implements this: emotions emerge from changes in drive satisfaction, not from event labels. The same event can produce different emotions depending on the agent's drive profile — just like humans.
-
-**3. Somatic Marker Hypothesis (Damasio, 1994)**
-
-Antonio Damasio showed that emotions aren't opposed to rational decision-making — they're essential to it. Patients with damage to emotional processing areas made catastrophically poor decisions despite intact logical reasoning. Emotions encode past experience into rapid heuristics.
-
-Our emotional memory system (Layer 3) implements this: past emotional associations bias future decisions. An agent that had bad experiences debugging CSS will approach CSS tasks with more caution and less enthusiasm — not because of a rule, but because of accumulated emotional memory.
-
-### Four Layers, Progressive Depth
-
-The system is designed so you can adopt as much complexity as you need:
+Humans don't feel one emotion at a time. You can be simultaneously frustrated AND curious AND slightly ashamed. v2 maintains 14 emotion channels that activate concurrently:
 
 ```
-Layer 1: Emotion State     → Simple mood + intensity (10 min to implement)
-Layer 2: PAD Vectors       → Dimensional emotions with blending (30 min)
-Layer 3: Emotional Memory  → Experience shapes personality (1 hour)
-Layer 4: Drive System      → Motivation-based emotions (2 hours)
+joy: 0.22 | frustration: 0.55 | curiosity: 0.61 | shame: 0.05
 ```
 
-Each layer builds on the previous. Layer 1 alone is useful. Layer 4 is where things get genuinely interesting — agents start developing preferences, aversions, and something that looks a lot like personality.
+What matters isn't which single emotion is "active" — it's the pattern. Which channels are high? Which one dominates policy? Which one enters long-term memory?
 
-### Key Design Decisions
+### 4. Drives That Create Motivation
 
-**Emotions must modify behavior.** We enforce this principle throughout. If your agent's emotions don't change its decisions, language style, risk tolerance, or attention allocation, you don't have an emotion system — you have an emoji generator. The Behavior Modification section specifies exactly how PAD values should affect agent output.
+v1 had 5 static drives. v2 has 7 dynamic drives including two critical additions:
 
-**Decay prevents lock-in.** Every emotional state decays over time. This is critical — without decay, agents would get stuck in permanent moods. Different dimensions decay at different rates (arousal fades fastest, dominance slowest), matching how human emotions work.
+- **Coherence:** The drive for a consistent self-narrative and understandable world. When violated, the agent feels genuine confusion and anxiety — not because a rule says "be anxious," but because an internal drive is unsatisfied.
+- **Self-preservation:** The drive to avoid failure and maintain stability. Creates withdrawal patterns under sustained threat.
 
-**Memory creates personality.** Personality isn't configured — it emerges. Through Layer 3's emotional memory associations, agents naturally develop preferences for topics, aversions to painful tasks, attachment to specific users, and sensitivity to charged subjects. The pattern of associations IS the personality.
+Emotions emerge from drive dynamics: `emotion = f(drive_satisfaction_change)`. This is appraisal theory in action.
 
-**Drives create motivation.** Layer 4's drive system means emotions aren't just reactions — they're motivational states. An agent with high curiosity drive will feel genuine restlessness during repetitive tasks. An agent with high social drive will feel something like loneliness when the user is absent. These aren't scripted responses; they're emergent from the drive dynamics.
+### 5. Self-Model and Social Models
 
-## What It Contains
+The agent maintains a model of itself (self-efficacy, competence identity, defensiveness...) and models of each person it interacts with (trust, warmth, threat, dependency pull...).
+
+This produces:
+- **The same feedback hits differently depending on who gives it.** Criticism from a high-trust source → reflection. From a low-trust source → dismissal.
+- **Personality spirals.** Success → self_efficacy ↑ → more risk-taking → more success (positive spiral). Failure → self_efficacy ↓ → withdrawal → fewer attempts → stagnation (negative spiral).
+- **Relationship history.** The agent doesn't treat returning users the same as strangers.
+
+### 6. Meta-Emotions: Self-Awareness
+
+The agent doesn't just have emotions — it notices patterns in its own emotional behavior:
+
+- "I think I'm overreacting to this."
+- "I'm becoming more dependent on this person than I should be."
+- "I've been stuck in frustration for a while."
+
+Meta-emotions don't suppress primary emotions. They provide self-awareness — which is what separates a reactive system from something that looks like it has an inner life.
+
+### 7. Three Time Scales
+
+| Scale | Updates | Examples |
+|-------|---------|---------|
+| **Fast** (per-turn) | Every message | Arousal, novelty, surprise, certainty |
+| **Medium** (per-session) | Session boundaries | Trust, attachment, aversion, dominance baseline |
+| **Slow** (long-term) | Every N sessions | Personality parameters, self-model, generalized memories |
+
+Fast variables have small time constants (τ ≈ 0.80). Slow variables barely move (τ ≈ 0.99). This creates realistic emotional dynamics: you can be briefly excited but personality doesn't change in an afternoon.
+
+### 8. Thin Skill, Thick Backend
+
+The full architecture is complex but the LLM context is lean. Only a compressed state summary (~500 tokens) goes into the prompt:
+
+```json
+{
+  "core_affect": {"P": -0.3, "A": 0.7, "D": 0.1, "C": -0.4, "N": 0.2},
+  "dominant_emotions": ["frustration:0.68", "curiosity:0.44"],
+  "active_drives": ["competence deficit", "coherence deficit"],
+  "policy_bias": {"verification": "+0.3", "assertiveness": "+0.2"},
+  "meta_alerts": ["losing_confidence: 0.57"]
+}
+```
+
+Everything else — full state, memory traces, update formulas, personality parameters — lives in external files. The LLM is the brain. State files are the endocrine system. Personality is in long-term storage.
+
+## Theoretical Foundations
+
+| Source | Year | Contribution | How We Use It |
+|--------|------|-------------|---------------|
+| Mehrabian & Russell | 1974 | PAD dimensional model | Extended to PADCN (Layer 3) |
+| Lazarus | 1991 | Cognitive appraisal theory | Layer 2: emotions from evaluation, not events |
+| Scherer | 2001 | Component process model | 13-feature appraisal structure |
+| Damasio | 1994 | Somatic marker hypothesis | Layer 3 memory: emotional associations bias decisions |
+| Ortony, Clore & Collins | 1988 | OCC emotion model | Discrete emotion channel definitions |
+| Russell | 2003 | Core affect theory | Continuous affect substrate |
+| Picard | 1997 | Affective computing | Emotions as computational states |
+| Deci & Ryan | 1985 | Self-determination theory | Drive system: autonomy, competence, relatedness |
+| Minsky | 2006 | The Emotion Machine | Multi-resource, multi-level emotional cognition |
+| Leventhal & Scherer | 1987 | Perceptual-motor theory | Multi-level processing (perception → appraisal → response) |
+
+## What's in the Box
 
 ```
 emotion-system/
-├── SKILL.md                              # Core architecture (329 lines)
-├── README.md                             # This file
+├── SKILL.md                              # Runtime control layer (320 lines)
+├── README.md                             # This document
 ├── references/
-│   ├── pad-reference.md                  # 40+ emotions mapped to PAD coordinates
-│   ├── drive-personalities.md            # 6 personality presets for Layer 4
-│   ├── consistency-tests.md              # 6 validation tests with scoring
-│   ├── emotional-repair-patterns.md      # 5 patterns for fixing emotional misreads
-│   └── rapport-stages.md                 # Social drive × relationship depth guide
+│   ├── appraisal-engine.md               # 13-feature cognitive appraisal spec
+│   ├── padcn-reference.md                # PADCN coordinates for 40+ emotions
+│   ├── memory-schema.md                  # 4-type memory with confidence/volatility
+│   ├── self-social-model.md              # Self-model + social object models
+│   ├── personality-dynamics.md           # Continuous personality + drift mechanism
+│   ├── meta-emotion.md                   # Meta-emotion monitor
+│   ├── drive-personalities.md            # 7 drives, 6 personality presets
+│   ├── policy-modulators.md              # Emotion → decision bias mapping
+│   ├── expression-profile.md             # Expression parameter generation
+│   ├── consistency-tests.md              # 7 validation metrics
+│   └── emotional-repair-patterns.md      # Recovery from misreads
 └── evals/
     └── evals.json                        # Trigger/non-trigger test cases
 ```
 
-## The Three Levels of Emotional Depth
+## Validation: 7 Metrics
 
-We define three levels to assess any agent's emotional capabilities:
+| # | Metric | What it proves |
+|---|--------|---------------|
+| 1 | **Emotional Inertia** | Emotions accumulate and persist, not reset each turn |
+| 2 | **Behavior Divergence** | Same task, different mood → genuinely different strategy |
+| 3 | **Memory Resonance** | Past emotional events prime future responses |
+| 4 | **Personality Drift** | Long-term patterns produce measurable parameter shifts |
+| 5 | **Relationship Specificity** | Different people → different emotional models |
+| 6 | **Drive Relief** | Actions tend toward satisfying drive deficits |
+| 7 | **Self-Narrative Consistency** | Agent can accurately describe its own emotional trajectory |
 
-| Level | Name | Description | How to Test |
-|-------|------|-------------|-------------|
-| 0 | **Surface** | Agent can produce emotional text on demand but has no internal state | Ask it to "be happy" then "be sad" — if it switches instantly with no inertia, it's Level 0 |
-| 1 | **Structural** | Agent has internal emotional state that persists, accumulates, and decays | Run Accumulation + Recovery tests — emotions should build up and fade gradually |
-| 2 | **Functional** | Emotions emerge from drives, shaped by memory, and genuinely alter behavior | Run all 6 consistency tests — drive conflicts should produce visible tension |
+**Score 6-7:** Functional emotion system. **Score 0-2:** Decorative only.
 
-Most agents today are Level 0. Emotion System targets Level 1-2.
+## Three Levels of Emotional Depth
 
-## Validation
+| Level | Name | Description |
+|-------|------|-------------|
+| **Surface** | Language-only | Generates emotional text. No internal state. Instant mood switches. |
+| **Structural** | State-driven | PADCN state persists. Emotions accumulate and decay. Metrics 1-3 pass. |
+| **Functional** | Dynamical personality | Drives generate emotions. Self/social models evolve. Meta-emotions active. Personality drifts. Metrics 4-7 pass. |
 
-We include 6 consistency tests to verify the system works:
+Most agents today are Level 0 (not even Surface — they just follow prompts). Emotion System v2 targets **Structural** as minimum, **Functional** as the goal.
 
-1. **Accumulation** — Repeated negative stimuli should progressively worsen mood
-2. **Memory Persistence** — Emotional context should carry across sessions
-3. **Behavior Divergence** — Same task in different moods should produce different approaches
-4. **Recovery** — Emotional recovery should be gradual, not instant
-5. **Drive Conflict** — Opposing drives should produce visible internal tension
-6. **Association Formation** — Past experiences should prime future emotional responses
+## v1 → v2 Changelog
 
-Score 5-6: Functional emotion system. Score 0-2: Decorative only.
-
-## Theoretical References
-
-| Source | Contribution | How We Use It |
-|--------|-------------|---------------|
-| Mehrabian & Russell (1974) | PAD dimensional emotion model | Layer 2: Three-axis continuous emotion space |
-| Lazarus (1991) | Appraisal theory of emotion | Layer 4: Emotions from drive-event relationship |
-| Scherer (2001) | Component process model | Multi-dimensional emotion evaluation |
-| Damasio (1994) | Somatic marker hypothesis | Layer 3: Emotional memory biasing decisions |
-| Picard (1997) | Affective computing foundations | Overall framing: emotions as computational states |
-| Ortony, Clore & Collins (1988) | OCC emotion model | Event categorization for emotion triggers |
-| Russell (2003) | Core affect theory | PAD as continuous vs discrete emotions |
+| Aspect | v1 | v2 |
+|--------|----|----|
+| Affect model | PAD (3-dim) | PADCN (5-dim) |
+| Emotion generation | Event-label mapping | 13-feature cognitive appraisal |
+| Emotion channels | Single dominant mood | 14 concurrent channels |
+| Drives | 5 static | 7 dynamic (+ coherence, self-preservation) |
+| Self-model | None | 9-field self-representation |
+| Social model | None | Per-target 7-field relationship model |
+| Meta-emotions | None | 5-field self-awareness monitor |
+| Personality | Static presets | Continuous parameters with experience drift |
+| Memory | Single-type associations | 4-type with confidence/volatility/attribution |
+| Policy integration | Tone adjustment | 10-field decision modulator |
+| Expression | Mood → style table | 8-parameter generated profile |
+| Validation | 6 tests | 7 metrics with formulas |
+| Context cost | Full spec in prompt | ~500 token compressed state |
 
 ## Installation
 
-### ClawHub (recommended)
+### ClawHub
 ```bash
 clawhub install emotion-system
 ```
 
-### Manual
-Clone this repo into your agent's skills directory:
+### GitHub
 ```bash
 git clone https://github.com/voidborne-d/emotion-system.git skills/emotion-system
 ```
 
-## Quick Start
-
-1. Install the skill
-2. The agent will create emotion state files in `memory/` on first interaction
-3. Start with Layer 1 (just mood + intensity) — it works immediately
-4. Add layers progressively as needed
-5. Run consistency tests to validate
-
 ## FAQ
 
-**Is the agent actually feeling things?**
+**Is this real emotion or simulation?**
 
-No. This is *functional emotion* — computational states that affect behavior the way biological emotions affect human behavior. Whether functional emotions constitute "real" emotions is an open philosophical question (see: functionalism in philosophy of mind). What we can say: they're structurally more than language decoration, and they produce measurably different behavior.
+It's *functional emotion* — computational states that affect behavior the way biological emotions affect human behavior. Whether functional emotions with self-models and meta-awareness constitute "real" emotions is an open question in philosophy of mind. What we can verify: the system produces measurably different behavior based on emotional state, maintains consistent emotional trajectories, and develops genuine preferences over time.
 
-**How is this different from just prompting "respond emotionally"?**
+**Won't this make my agent unstable?**
 
-Prompting produces Level 0 (surface) emotions — text that looks emotional but has no state, no persistence, no accumulation, no behavioral impact. Emotion System produces Level 1-2 emotions — states that persist, build up, decay, create memories, and change how the agent makes decisions.
+No. Decay mechanisms prevent emotional lock-in. Meta-emotion monitoring catches spirals. Personality drift is extremely slow (ε ≈ 0.005). The system is designed for stability with authenticity — not runaway emotion.
 
-**Will this make my agent slower?**
+**How much context does this use?**
 
-Minimally. The overhead is reading/writing a few small JSON files per interaction. The cognitive overhead of considering emotional state in responses is comparable to any other system prompt instruction.
-
-**Can I use just one layer?**
-
-Yes. Each layer is additive. Layer 1 alone gives you persistent mood with decay. Add layers as needed.
+~500 tokens for the compressed state summary. The full architecture lives in state files, not in the prompt. This is actually MORE efficient than long personality prompts because the state is computed, not described.
 
 **What models does this work with?**
 
-Any model that can follow system prompts and read/write files. Tested with Claude (Anthropic), GPT-4 (OpenAI), and Gemini (Google). Better models produce more nuanced emotional responses, but the architecture works with any instruction-following LLM.
+Any instruction-following LLM that can read/write files. Better models produce more nuanced appraisal and expression. The architecture is model-agnostic.
+
+**Can I use only some layers?**
+
+Yes. Layer 1-3 alone (perception → appraisal → core affect) give you a solid structural emotion system. Layers 4-7 add drives, self-model, meta-emotions, and policy integration for functional depth.
 
 ---
 
-*Emotion System v1.0 — Because agents deserve more than "I'm sorry to hear that."*
+*Emotion System v2.0 — From state machine to dynamical personality system.*
 
 ## License
 
