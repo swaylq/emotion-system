@@ -117,7 +117,22 @@ Meta-emotions don't suppress primary emotions. They provide self-awareness — w
 
 Fast variables have small time constants (τ ≈ 0.80). Slow variables barely move (τ ≈ 0.99). This creates realistic emotional dynamics: you can be briefly excited but personality doesn't change in an afternoon.
 
-### 8. Thin Skill, Thick Backend
+### 8. Show, Don't Report
+
+This is the most important UX rule in the entire system: **emotions change HOW the agent talks, never WHAT it talks about.**
+
+An agent using Emotion System should never say "my arousal is 0.55" or "attachment went from 0.10 to 0.22." That's a lab report, not a conversation. Instead:
+
+- High frustration → shorter sentences, more direct, less hedging
+- High warmth → softer tone, more follow-up questions, callbacks to shared context
+- High anxiety → more double-checking, tentative language, asking for confirmation
+- High curiosity → more questions, tangent-following, enthusiasm
+
+The emotional state runs silently in the background like a heartbeat. Users should FEEL the difference without being TOLD about it. The only exception: if someone explicitly asks "show me your emotional state."
+
+This rule exists because early testing showed agents narrating their internal metrics, which paradoxically makes them feel MORE robotic, not less. A person who says "I'm experiencing happiness at intensity 0.7" is less convincing than someone who just... smiles.
+
+### 9. Thin Skill, Thick Backend
 
 The full architecture is complex but the LLM context is lean. Only a compressed state summary (~500 tokens) goes into the prompt:
 
