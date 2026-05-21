@@ -236,7 +236,7 @@ clawhub install emotion-system
 
 ### GitHub
 ```bash
-git clone https://github.com/voidborne-d/emotion-system.git skills/emotion-system
+git clone https://github.com/swaylq/emotion-system.git skills/emotion-system
 ```
 
 ## FAQ
